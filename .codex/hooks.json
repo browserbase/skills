@@ -1,0 +1,64 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/kylejeong/.local/share/nvim/lazy/nvim-claude/lua/nvim-claude/agent_provider/providers/claude/claude-hooks/pre-hook-wrapper.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/kylejeong/.local/share/nvim/lazy/nvim-claude/lua/nvim-claude/agent_provider/providers/claude/claude-hooks/bash-hook-wrapper.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/kylejeong/.local/share/nvim/lazy/nvim-claude/lua/nvim-claude/agent_provider/providers/claude/claude-hooks/post-hook-wrapper.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/kylejeong/.local/share/nvim/lazy/nvim-claude/lua/nvim-claude/agent_provider/providers/claude/claude-hooks/bash-post-hook-wrapper.sh"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/kylejeong/.local/share/nvim/lazy/nvim-claude/lua/nvim-claude/agent_provider/providers/claude/claude-hooks/user-prompt-hook-wrapper.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/kylejeong/.local/share/nvim/lazy/nvim-claude/lua/nvim-claude/agent_provider/providers/claude/claude-hooks/stop-hook-validator.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
