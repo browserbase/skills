@@ -117,20 +117,34 @@ function emitWebMCPInitScript(manifest) {
   }
 
   function registerTools() {
-    if (!navigator.modelContext) {
+    // Chrome exposes WebMCP on document.modelContext; older builds and polyfills use navigator.
+    const modelContext = document.modelContext || navigator.modelContext;
+    if (!modelContext) {
       return {
         success: false,
-        error: "navigator.modelContext is not available.",
+        error: "document.modelContext is not available.",
       };
     }
 
+    // Chrome removes a tool by aborting the signal it was registered with (it has no
+    // unregisterTool), so a second run of this script first aborts the first run's tools.
+    if (window.__webmcpGenController) window.__webmcpGenController.abort();
+    const controller = new AbortController();
+    window.__webmcpGenController = controller;
+
     for (const tool of WEBMCP_GEN_TOOLS) {
       try {
-        navigator.modelContext.unregisterTool(tool.name);
+        if (typeof modelContext.unregisterTool === "function") {
+          modelContext.unregisterTool(tool.name);
+        }
       } catch {
         // Tool may not exist yet.
       }
-      navigator.modelContext.registerTool(tool);
+      // registerTool returns a promise that rejects if this signal aborts first, as it does
+      // when the script runs again quickly. That rejection is expected; report any other.
+      Promise.resolve(modelContext.registerTool(tool, { signal: controller.signal })).catch((error) => {
+        if (!controller.signal.aborted) console.error("webmcp-gen: could not register " + tool.name, error);
+      });
     }
 
     return {
@@ -147,7 +161,7 @@ function emitWebMCPInitScript(manifest) {
 function staticChecks(manifest, source) {
   const warnings = [];
   const errors = [];
-  if (!source.includes("navigator.modelContext.registerTool")) {
+  if (!source.includes("modelContext.registerTool(")) {
     errors.push("Generated script does not register WebMCP tools.");
   }
   for (const tool of manifest.tools) {
