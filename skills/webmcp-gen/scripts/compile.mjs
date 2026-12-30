@@ -140,7 +140,11 @@ function emitWebMCPInitScript(manifest) {
       } catch {
         // Tool may not exist yet.
       }
-      modelContext.registerTool(tool, { signal: controller.signal });
+      // registerTool returns a promise that rejects if this signal aborts first, as it does
+      // when the script runs again quickly. That rejection is expected; report any other.
+      Promise.resolve(modelContext.registerTool(tool, { signal: controller.signal })).catch((error) => {
+        if (!controller.signal.aborted) console.error("webmcp-gen: could not register " + tool.name, error);
+      });
     }
 
     return {
